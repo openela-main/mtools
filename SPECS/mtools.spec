@@ -1,11 +1,14 @@
 Summary: Programs for accessing MS-DOS disks without mounting the disks
 Name: mtools
 Version: 4.0.26
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: GPLv3+
 Source0: ftp://ftp.gnu.org/gnu/mtools/mtools-%{version}.tar.gz
 Url: https://www.gnu.org/software/mtools/
 Patch0: mtools-3.9.6-config.patch
+Patch1: mtools-4.0.26-errmsgsize.patch
+Patch2: mtools-4.0.43-iconv_close.patch
+Patch3: mtools-4.0.43-close.patch
 
 BuildRequires: make
 BuildRequires:  gcc
@@ -23,7 +26,10 @@ Mtools should be installed if you need to use MS-DOS disks
 
 %prep
 %setup -q -n %{name}-%{version}
-%patch0 -p1 -b .conf
+%patch 0 -p1 -b .conf
+%patch 1 -p1
+%patch 2 -p1
+%patch 3 -p1
 
 %build
 autoreconf -fiv
@@ -55,6 +61,11 @@ ln -s mtools.5.gz %{buildroot}%{_mandir}/man5/mtools.conf.5.gz
 %{_infodir}/mtools.info*
 
 %changelog
+* Mon Feb 16 2026 Pavel Cahyna <pcahyna@redhat.com> - 4.0.26-5
+- Increase error message buffer size
+- Prevent a leak of iconv_t
+- Prevent a file descriptor leak
+
 * Tue Jun  7 2022 Pavel Cahyna <pcahyna@redhat.com> - 4.0.26-4
 - Add dependency on glibc-gconv-extra
   mtools need codepage 850, which was split from glibc into a subpackage.
